@@ -1,0 +1,35 @@
+# GitLab CI/CD pipeline: lint -> test -> build
+image: python:3.12
+
+stages:
+  - lint
+  - test
+  - build
+
+lint:
+  stage: lint
+  script:
+    - pip install flake8
+    - flake8 --max-line-length=120 .
+
+test:
+  stage: test
+  script:
+    - python -m unittest -v
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths:
+      - "*.py"
+
+build:
+  stage: build
+  script:
+    - mkdir -p dist
+    - cp main.py library_manager.py dist/
+    - echo "Build created on $(date)" > dist/BUILD_INFO.txt
+  artifacts:
+    paths:
+      - dist/
+  only:
+    - main
